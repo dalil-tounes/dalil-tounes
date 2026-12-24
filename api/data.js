@@ -23,6 +23,7 @@ export default async function handler(req, res) {
              COALESCE(ROUND(AVG(r.note)::numeric, 1), 0)::float AS average_rating
       FROM clients c
       LEFT JOIN reviews r ON r.client_id = c.id
+      WHERE c.statut = 'validé'
       GROUP BY c.id
       ORDER BY c.id
     `;
