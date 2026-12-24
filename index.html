@@ -1,81 +1,129 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>دليل تونس | Dalil Tounes</title>
-<script src="https://unpkg.com/lucide@latest"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تابلو دوبور السيزي</title>
 <style>
-body{font-family:system-ui,Arial;margin:0;background:#f6f7f9;color:#17202a}
-header{background:#0b6b4f;color:#fff;padding:28px 16px;text-align:center}
-h1{margin:0;font-size:34px} header p{opacity:.9}
-input{width:min(640px,92%);padding:14px 16px;border:0;border-radius:14px;font-size:18px}
-main{max-width:1100px;margin:auto;padding:16px}
-.cats{display:flex;gap:8px;overflow:auto;padding:8px 0}
-.cats button{white-space:nowrap;border:1px solid #d5dbe1;background:#fff;border-radius:999px;padding:9px 14px;cursor:pointer}
-.cats button.on{background:#0b6b4f;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px #0001}
-.card i{color:#0b6b4f}.fr{color:#667085;font-size:14px}
-.client{border-top:1px solid #eee;margin-top:10px;padding-top:10px}
-a{color:#0b6b4f;font-weight:700;text-decoration:none}
+body{font-family:Tahoma,Arial,sans-serif;background:#f4f6f4;margin:0;padding:16px;color:#17301f}
+h1{font-size:22px}.box{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px #0001}
+input,select,textarea,button{font:inherit;padding:10px;border:1px solid #cbd5cb;border-radius:10px;margin:4px 0;width:100%;box-sizing:border-box}
+button{background:#147a3d;color:#fff;border:0;cursor:pointer;font-weight:bold}
+button.gray{background:#e8eee8;color:#17301f}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{border:1px solid #dde5dd;border-radius:12px;padding:12px;margin:10px 0}
+.badge{display:inline-block;background:#e7f4ea;padding:3px 10px;border-radius:20px;font-size:13px}
+small{color:#5a6b5a}.hidden{display:none}label{font-size:13px;color:#5a6b5a}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header>
-<h1>دليل تونس</h1>
-<p>لوج على طبيب، حرفي، قهوة، صيدلية... بالعربي ولا بالفرنساوي</p>
-<input id="q" placeholder="مثال: دنتيست، plombier، حوت، بوسطة">
-</header>
-<main>
-<div class="cats" id="cats"></div>
-<p id="count">قاعد يحمل...</p>
-<div class="grid" id="grid"></div>
-</main>
+<h1>🧭 تابلو دوبور السيزي</h1>
+
+<div id="login" class="box">
+  <h3>الدخول</h3>
+  <input id="user" placeholder="admin / worker1 / worker2 / worker3">
+  <input id="pass" type="password" placeholder="كلمة السر">
+  <button onclick="login()">ادخل</button>
+  <p id="err" style="color:red"></p>
+</div>
+
+<div id="app" class="hidden">
+  <div class="box">مرحبا <b id="who"></b> <span id="count"></span>
+    <button class="gray" onclick="load()">حدّث القائمة</button>
+    <button class="gray" onclick="logout()">اخرج</button>
+  </div>
+  <div class="box">
+    <select id="filter" onchange="render()">
+      <option value="">الكل</option>
+      <option value="en_attente">جديد / في الانتظار</option>
+      <option value="validé">تم التأكد</option>
+      <option value="pas_reponse">ما جاوبش</option>
+      <option value="numero_faux">رقم غالط</option>
+      <option value="deplace">بدّل البلاصة</option>
+      <option value="refuse">رفض</option>
+      <option value="ferme">مسكّر</option>
+    </select>
+    <input id="search" placeholder="لوج بالاسم ولا الرقم ولا المدينة" oninput="render()">
+    <div id="list">يتحمّل...</div>
+  </div>
+</div>
+
 <script>
-let cat=0, DATA=null;
+const LABELS={en_attente:"جديد / في الانتظار",validé:"تم التأكد",pas_reponse:"ما جاوبش",
+numero_faux:"رقم غالط",deplace:"بدّل البلاصة",refuse:"رفض",ferme:"مسكّر"};
+let auth=JSON.parse(sessionStorage.getItem("auth")||"null");
+let clients=[],log=[],isAdmin=false;
 const $=id=>document.getElementById(id);
-const norm=s=>String(s??'').toLocaleLowerCase('ar').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[ة]/g,'ه').replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
-function render(){
-  const q=norm($('q').value);
-  const list=DATA.specialites.filter(s=>{
-    const okCat=!cat||s.categorie_principale_id===cat||s.categorie_secondaire_id===cat;
-    const txt=norm([s.nom_ar,s.nom_fr,s.description,...(s.synonymes||[])].join(' '));
-    return okCat&&(!q||txt.includes(q));
-  });
-  $('count').textContent=list.length+' اختصاص';
-  $('grid').innerHTML=list.map(s=>{
-    const clients=DATA.clients.filter(c=>c.specialite_id===s.id);
-    return `<div class="card">
-      <i data-lucide="${s.icon||'store'}"></i>
-      <h3>${s.nom_ar}</h3><div class="fr">${s.nom_fr}</div>
-      <p>${s.description||''}</p>
-      ${clients.map(c=>`<div class="client"><b>${c.nom}</b><br>
-        <span class="fr">${[c.ville,c.adresse].filter(Boolean).join('، ')}</span><br>
-        ${c.average_rating>0?'★ '+c.average_rating+' · ':''}${c.telephone?`<a href="tel:${c.telephone}">${c.telephone}</a>`:''}</div>`).join('')}
-    </div>`;
-  }).join('')||'<p>ما لقينا شي، جرّب كلمة أخرى.</p>';
-  lucide.createIcons();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function api(method,body){
+  const r=await fetch("/api/saisie",{method,
+    headers:{"Content-Type":"application/json","x-user":auth.user,"x-pass":auth.pass},
+    body:body?JSON.stringify(body):undefined});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error||"غلطة");
+  return d;
 }
-fetch('/api/data')
-  .then(r=>r.json())
-  .then(d=>{
-    DATA=d;
-    $('cats').innerHTML='<button class="on" data-id="0">الكل</button>'+
-      d.categories.map(c=>`<button data-id="${c.id}">${c.nom_ar}</button>`).join('');
-    $('cats').onclick=e=>{
-      if(e.target.tagName!=='BUTTON')return;
-      cat=+e.target.dataset.id;
-      document.querySelectorAll('.cats button').forEach(b=>b.classList.toggle('on',b===e.target));
-      render();
-    };
-    $('q').oninput=render;
-    render();
-  })
-  .catch(()=>{
-    $('count').textContent='صارت مشكلة في تحميل البيانات، عاود حدّث الصفحة.';
-  });
+async function login(){
+  auth={user:$("user").value.trim(),pass:$("pass").value};
+  try{await load();sessionStorage.setItem("auth",JSON.stringify(auth));}
+  catch(e){$("err").textContent=e.message;auth=null;}
+}
+function logout(){sessionStorage.removeItem("auth");location.reload();}
+async function load(){
+  const d=await api("GET");
+  clients=d.clients;log=d.log;isAdmin=d.admin;
+  $("login").classList.add("hidden");$("app").classList.remove("hidden");
+  $("who").textContent=d.me;
+  $("count").textContent="("+clients.length+" كليون)";
+  render();
+}
+async function patch(id,field,value){
+  try{await api("PATCH",{id,[field]:value});
+    const c=clients.find(x=>x.id===id);c[field]=value;
+    if(field==="statut")load();
+  }catch(e){alert(e.message);}
+}
+async function removeClient(id){
+  if(!confirm("تفسخ الكليون هذا نهائيا؟"))return;
+  try{await api("DELETE",{id});load();}catch(e){alert(e.message);}
+}
+function render(){
+  const f=$("filter").value,q=$("search").value.trim();
+  const rows=clients.filter(c=>(!f||c.statut===f)&&
+    (!q||JSON.stringify(c).includes(q)));
+  $("list").innerHTML=rows.map(c=>`
+  <div class="card">
+    <b>${esc(c.nom)}</b> <span class="badge">${LABELS[c.statut]||esc(c.statut)}</span><br>
+    <small>${esc(c.specialite||"")} | ${esc(c.code_client||"")} |
+    ${esc(c.gouvernorat||"")} ← ${esc(c.delegation||c.ville||"")} ← ${esc(c.imada||"")}</small>
+    <div class="row">
+      <div><label>الهاتف</label>
+      <input value="${esc(c.telephone)}" onchange="patch(${c.id},'telephone',this.value)"></div>
+      <div><label>الحالة بعد المكالمة</label>
+      <select onchange="patch(${c.id},'statut',this.value)">
+        ${Object.keys(LABELS).map(s=>`<option value="${s}" ${s===c.statut?"selected":""}>${LABELS[s]}</option>`).join("")}
+      </select></div>
+      <div><label>الولاية</label>
+      <input value="${esc(c.gouvernorat)}" onchange="patch(${c.id},'gouvernorat',this.value)"></div>
+      <div><label>المدينة</label>
+      <input value="${esc(c.ville)}" onchange="patch(${c.id},'ville',this.value)"></div>
+      <div><label>المعتمدية</label>
+      <input value="${esc(c.delegation)}" placeholder="مثال: رادس" onchange="patch(${c.id},'delegation',this.value)"></div>
+      <div><label>العمادة</label>
+      <input value="${esc(c.imada)}" placeholder="مثال: رادس الغابة" onchange="patch(${c.id},'imada',this.value)"></div>
+    </div>
+    <label>العنوان</label>
+    <input value="${esc(c.adresse)}" onchange="patch(${c.id},'adresse',this.value)">
+    <label>ملاحظة السيزي</label>
+    <textarea onchange="patch(${c.id},'note_saisie',this.value)">${esc(c.note_saisie)}</textarea>
+    <small>${log.filter(l=>l.client_id===c.id)
+      .map(l=>new Date(l.created_at).toLocaleString("fr-TN")+" : "+esc(l.worker)+" : "+(LABELS[l.resultat]||esc(l.resultat)))
+      .join("<br>")}</small>
+    ${isAdmin?`<button class="gray" onclick="removeClient(${c.id})">افسخ</button>`:""}
+  </div>`).join("")||"<p>ما فما حتى كليون في الحالة هذي.</p>";
+}
+if(auth)load().catch(()=>{sessionStorage.removeItem("auth");});
 </script>
-<a href="/inscription.html" style="position:fixed;bottom:20px;left:20px;background:#0a7d42;color:#fff;padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:9999">+ سجل محلك</a>  
 </body>
 </html>
