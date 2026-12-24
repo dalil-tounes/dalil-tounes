@@ -29,13 +29,13 @@ a{color:#0b6b4f;font-weight:700;text-decoration:none}
 </header>
 <main>
 <div class="cats" id="cats"></div>
-<p id="count"></p>
+<p id="count">قاعد يحمل...</p>
 <div class="grid" id="grid"></div>
 </main>
-<script src="data.js"></script>
 <script>
 let cat=0, DATA=null;
 const $=id=>document.getElementById(id);
+const norm=s=>String(s??'').toLocaleLowerCase('ar').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[ة]/g,'ه').replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
 function render(){
   const q=norm($('q').value);
   const list=DATA.specialites.filter(s=>{
@@ -50,27 +50,31 @@ function render(){
       <i data-lucide="${s.icon||'store'}"></i>
       <h3>${s.nom_ar}</h3><div class="fr">${s.nom_fr}</div>
       <p>${s.description||''}</p>
-      ${clients.map(c=>`<div class="client"><b>${c.nom_commerce}</b>
-        ${c.is_premium?' ⭐':''}<br>
-        <span class="fr">${c.adresse.ville}، ${c.adresse.rue} ${c.adresse.numero}</span><br>
-        ★ ${c.average_rating} · <a href="tel:${c.telephone}">${c.telephone}</a></div>`).join('')}
+      ${clients.map(c=>`<div class="client"><b>${c.nom}</b><br>
+        <span class="fr">${[c.ville,c.adresse].filter(Boolean).join('، ')}</span><br>
+        ${c.average_rating>0?'★ '+c.average_rating+' · ':''}${c.telephone?`<a href="tel:${c.telephone}">${c.telephone}</a>`:''}</div>`).join('')}
     </div>`;
   }).join('')||'<p>ما لقينا شي، جرّب كلمة أخرى.</p>';
   lucide.createIcons();
 }
-loadData().then(d=>{
-  DATA=d;
-  $('cats').innerHTML='<button class="on" data-id="0">الكل</button>'+
-    d.categories.map(c=>`<button data-id="${c.id}">${c.nom_ar}</button>`).join('');
-  $('cats').onclick=e=>{
-    if(e.target.tagName!=='BUTTON')return;
-    cat=+e.target.dataset.id;
-    document.querySelectorAll('.cats button').forEach(b=>b.classList.toggle('on',b===e.target));
+fetch('/api/data')
+  .then(r=>r.json())
+  .then(d=>{
+    DATA=d;
+    $('cats').innerHTML='<button class="on" data-id="0">الكل</button>'+
+      d.categories.map(c=>`<button data-id="${c.id}">${c.nom_ar}</button>`).join('');
+    $('cats').onclick=e=>{
+      if(e.target.tagName!=='BUTTON')return;
+      cat=+e.target.dataset.id;
+      document.querySelectorAll('.cats button').forEach(b=>b.classList.toggle('on',b===e.target));
+      render();
+    };
+    $('q').oninput=render;
     render();
-  };
-  $('q').oninput=render;
-  render();
-});
+  })
+  .catch(()=>{
+    $('count').textContent='صارت مشكلة في تحميل البيانات، عاود حدّث الصفحة.';
+  });
 </script>
 </body>
 </html>
