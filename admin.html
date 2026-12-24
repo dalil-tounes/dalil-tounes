@@ -3,127 +3,165 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تابلو دوبور السيزي</title>
+<title>تابلو الخدمة - دليل تونس</title>
 <style>
-body{font-family:Tahoma,Arial,sans-serif;background:#f4f6f4;margin:0;padding:16px;color:#17301f}
-h1{font-size:22px}.box{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px #0001}
-input,select,textarea,button{font:inherit;padding:10px;border:1px solid #cbd5cb;border-radius:10px;margin:4px 0;width:100%;box-sizing:border-box}
-button{background:#147a3d;color:#fff;border:0;cursor:pointer;font-weight:bold}
-button.gray{background:#e8eee8;color:#17301f}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{border:1px solid #dde5dd;border-radius:12px;padding:12px;margin:10px 0}
-.badge{display:inline-block;background:#e7f4ea;padding:3px 10px;border-radius:20px;font-size:13px}
-small{color:#5a6b5a}.hidden{display:none}label{font-size:13px;color:#5a6b5a}
-@media(max-width:640px){.row{grid-template-columns:1fr}}
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+  body { margin:0; background:#f2f4f3; color:#111; font-size:20px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:18px; }
+  h1 { font-size:34px; font-weight:900; margin:10px 0; }
+  h2 { font-size:27px; font-weight:900; margin:0; }
+  label { display:block; font-size:18px; font-weight:700; color:#222; margin:14px 0 6px; }
+  .small { font-size:18px; font-weight:600; color:#333; }
+  input, select, textarea {
+    width:100%; font-size:21px; font-weight:600; color:#111;
+    padding:14px; border:2px solid #b9c4bf; border-radius:12px; background:#fff;
+  }
+  textarea { min-height:90px; }
+  button {
+    font-size:22px; font-weight:900; padding:15px 22px; border:0;
+    border-radius:12px; cursor:pointer; width:100%; margin-top:16px;
+  }
+  .save { background:#0a7a4b; color:#fff; }
+  .del { background:#e8f0ec; color:#8a1f1f; }
+  .loginbtn { background:#0a7a4b; color:#fff; }
+  .card { background:#fff; border:2px solid #dde5e0; border-radius:16px; padding:20px; margin:18px 0; }
+  .badge { display:inline-block; background:#e2f2e9; color:#075c38; font-size:18px; font-weight:800; padding:5px 14px; border-radius:30px; margin-right:10px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:700px){ .grid{ grid-template-columns:1fr; } }
+  .msg { font-size:20px; font-weight:800; margin-top:12px; }
+  .ok { color:#0a7a4b; } .err { color:#b00020; }
+  #app { display:none; }
 </style>
 </head>
 <body>
-<h1>🧭 تابلو دوبور السيزي</h1>
+<div class="wrap">
 
-<div id="login" class="box">
-  <h3>الدخول</h3>
-  <input id="user" placeholder="admin / worker1 / worker2 / worker3">
-  <input id="pass" type="password" placeholder="كلمة السر">
-  <button onclick="login()">ادخل</button>
-  <p id="err" style="color:red"></p>
-</div>
-
-<div id="app" class="hidden">
-  <div class="box">مرحبا <b id="who"></b> <span id="count"></span>
-    <button class="gray" onclick="load()">حدّث القائمة</button>
-    <button class="gray" onclick="logout()">اخرج</button>
+  <div id="login">
+    <h1>تابلو الخدمة</h1>
+    <label>اسم الدخول</label>
+    <input id="u" autocomplete="username">
+    <label>كلمة السر</label>
+    <input id="p" type="password" autocomplete="current-password">
+    <button class="loginbtn" onclick="login()">ادخل</button>
+    <div id="loginMsg" class="msg err"></div>
   </div>
-  <div class="box">
+
+  <div id="app">
+    <h1>الكليونات</h1>
+    <div class="small" id="me"></div>
+    <label>الحالة</label>
     <select id="filter" onchange="render()">
       <option value="">الكل</option>
-      <option value="en_attente">جديد / في الانتظار</option>
-      <option value="validé">تم التأكد</option>
-      <option value="pas_reponse">ما جاوبش</option>
-      <option value="numero_faux">رقم غالط</option>
-      <option value="deplace">بدّل البلاصة</option>
-      <option value="refuse">رفض</option>
-      <option value="ferme">مسكّر</option>
     </select>
+    <label>التلويج</label>
     <input id="search" placeholder="لوج بالاسم ولا الرقم ولا المدينة" oninput="render()">
-    <div id="list">يتحمّل...</div>
+    <div id="list"></div>
   </div>
+
 </div>
-
 <script>
-const LABELS={en_attente:"جديد / في الانتظار",validé:"تم التأكد",pas_reponse:"ما جاوبش",
-numero_faux:"رقم غالط",deplace:"بدّل البلاصة",refuse:"رفض",ferme:"مسكّر"};
-let auth=JSON.parse(sessionStorage.getItem("auth")||"null");
-let clients=[],log=[],isAdmin=false;
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STATUTS = {
+  en_attente:'في الانتظار', validé:'مؤكد', pas_reponse:'ما جاوبش',
+  numero_faux:'رقم غالط', deplace:'تبدل بلاصتو', refuse:'رفض', ferme:'مسكر'
+};
+let clients = [], log = [], isAdmin = false;
+let creds = { u:'', p:'' };
 
-async function api(method,body){
-  const r=await fetch("/api/saisie",{method,
-    headers:{"Content-Type":"application/json","x-user":auth.user,"x-pass":auth.pass},
-    body:body?JSON.stringify(body):undefined});
-  const d=await r.json();
-  if(!r.ok)throw new Error(d.error||"غلطة");
-  return d;
+async function api(method, body) {
+  const r = await fetch('/api/saisie', {
+    method,
+    headers: { 'Content-Type':'application/json', 'x-user':creds.u, 'x-pass':creds.p },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(data.error || 'غلطة');
+  return data;
 }
-async function login(){
-  auth={user:$("user").value.trim(),pass:$("pass").value};
-  try{await load();sessionStorage.setItem("auth",JSON.stringify(auth));}
-  catch(e){$("err").textContent=e.message;auth=null;}
+
+async function login() {
+  creds.u = document.getElementById('u').value.trim();
+  creds.p = document.getElementById('p').value.trim();
+  try {
+    const data = await api('GET');
+    clients = data.clients; log = data.log; isAdmin = data.admin;
+    document.getElementById('me').textContent = 'داخل باسم : ' + data.me;
+    const f = document.getElementById('filter');
+    Object.entries(STATUTS).forEach(([k,v])=>{
+      const o=document.createElement('option'); o.value=k; o.textContent=v; f.appendChild(o);
+    });
+    document.getElementById('login').style.display='none';
+    document.getElementById('app').style.display='block';
+    render();
+  } catch(e) {
+    document.getElementById('loginMsg').textContent = e.message;
+  }
 }
-function logout(){sessionStorage.removeItem("auth");location.reload();}
-async function load(){
-  const d=await api("GET");
-  clients=d.clients;log=d.log;isAdmin=d.admin;
-  $("login").classList.add("hidden");$("app").classList.remove("hidden");
-  $("who").textContent=d.me;
-  $("count").textContent="("+clients.length+" كليون)";
-  render();
+
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function render() {
+  const f = document.getElementById('filter').value;
+  const q = document.getElementById('search').value.trim();
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  clients
+    .filter(c => (!f || c.statut === f) && (!q || JSON.stringify(c).includes(q)))
+    .forEach(c => {
+      const last = log.find(l => l.client_id === c.id);
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `
+        <h2>${esc(c.nom)} <span class="badge">${esc(STATUTS[c.statut] || c.statut || '')}</span></h2>
+        <div class="small">${esc(c.specialite||'')} | ${esc(c.code_client||'')} | ${esc(c.gouvernorat||'')} ← ${esc(c.ville||'')}</div>
+        ${last ? `<div class="small">آخر مكالمة : ${esc(last.worker)}، ${esc(STATUTS[last.resultat]||last.resultat)}</div>` : ''}
+        <div class="grid">
+          <div><label>الهاتف</label><input id="tel-${c.id}" value="${esc(c.telephone||'')}"></div>
+          <div><label>الحالة بعد المكالمة</label>
+            <select id="st-${c.id}">
+              ${Object.entries(STATUTS).map(([k,v])=>`<option value="${k}" ${c.statut===k?'selected':''}>${v}</option>`).join('')}
+            </select></div>
+          <div><label>الولاية</label><input id="gov-${c.id}" value="${esc(c.gouvernorat||'')}"></div>
+          <div><label>المدينة</label><input id="vil-${c.id}" value="${esc(c.ville||'')}"></div>
+          <div><label>المعتمدية</label><input id="del-${c.id}" value="${esc(c.delegation||'')}" placeholder="مثال: رادس"></div>
+          <div><label>العمادة</label><input id="ima-${c.id}" value="${esc(c.imada||'')}" placeholder="مثال: رادس الغابة"></div>
+        </div>
+        <label>العنوان</label><input id="adr-${c.id}" value="${esc(c.adresse||'')}">
+        <label>ملاحظة السايزي</label><textarea id="note-${c.id}">${esc(c.note_saisie||'')}</textarea>
+        <button class="save" onclick="save(${c.id})">احفظ</button>
+        <div id="msg-${c.id}" class="msg"></div>
+        ${isAdmin ? `<button class="del" onclick="delClient(${c.id})">افسخ</button>` : ''}
+      `;
+      list.appendChild(div);
+    });
 }
-async function patch(id,field,value){
-  try{await api("PATCH",{id,[field]:value});
-    const c=clients.find(x=>x.id===id);c[field]=value;
-    if(field==="statut")load();
-  }catch(e){alert(e.message);}
+
+async function save(id) {
+  const msg = document.getElementById('msg-'+id);
+  try {
+    await api('PATCH', {
+      id,
+      telephone: document.getElementById('tel-'+id).value,
+      statut: document.getElementById('st-'+id).value,
+      gouvernorat: document.getElementById('gov-'+id).value,
+      ville: document.getElementById('vil-'+id).value,
+      delegation: document.getElementById('del-'+id).value,
+      imada: document.getElementById('ima-'+id).value,
+      adresse: document.getElementById('adr-'+id).value,
+      note_saisie: document.getElementById('note-'+id).value
+    });
+    msg.className='msg ok'; msg.textContent='تسجلت ✅';
+    const data = await api('GET'); clients=data.clients; log=data.log;
+    setTimeout(render, 800);
+  } catch(e) {
+    msg.className='msg err'; msg.textContent=e.message;
+  }
 }
-async function removeClient(id){
-  if(!confirm("تفسخ الكليون هذا نهائيا؟"))return;
-  try{await api("DELETE",{id});load();}catch(e){alert(e.message);}
+
+async function delClient(id) {
+  if (!confirm('متأكد تحب تفسخ الكليون هذا ؟')) return;
+  await api('DELETE', { id });
+  const data = await api('GET'); clients=data.clients; log=data.log; render();
 }
-function render(){
-  const f=$("filter").value,q=$("search").value.trim();
-  const rows=clients.filter(c=>(!f||c.statut===f)&&
-    (!q||JSON.stringify(c).includes(q)));
-  $("list").innerHTML=rows.map(c=>`
-  <div class="card">
-    <b>${esc(c.nom)}</b> <span class="badge">${LABELS[c.statut]||esc(c.statut)}</span><br>
-    <small>${esc(c.specialite||"")} | ${esc(c.code_client||"")} |
-    ${esc(c.gouvernorat||"")} ← ${esc(c.delegation||c.ville||"")} ← ${esc(c.imada||"")}</small>
-    <div class="row">
-      <div><label>الهاتف</label>
-      <input value="${esc(c.telephone)}" onchange="patch(${c.id},'telephone',this.value)"></div>
-      <div><label>الحالة بعد المكالمة</label>
-      <select onchange="patch(${c.id},'statut',this.value)">
-        ${Object.keys(LABELS).map(s=>`<option value="${s}" ${s===c.statut?"selected":""}>${LABELS[s]}</option>`).join("")}
-      </select></div>
-      <div><label>الولاية</label>
-      <input value="${esc(c.gouvernorat)}" onchange="patch(${c.id},'gouvernorat',this.value)"></div>
-      <div><label>المدينة</label>
-      <input value="${esc(c.ville)}" onchange="patch(${c.id},'ville',this.value)"></div>
-      <div><label>المعتمدية</label>
-      <input value="${esc(c.delegation)}" placeholder="مثال: رادس" onchange="patch(${c.id},'delegation',this.value)"></div>
-      <div><label>العمادة</label>
-      <input value="${esc(c.imada)}" placeholder="مثال: رادس الغابة" onchange="patch(${c.id},'imada',this.value)"></div>
-    </div>
-    <label>العنوان</label>
-    <input value="${esc(c.adresse)}" onchange="patch(${c.id},'adresse',this.value)">
-    <label>ملاحظة السيزي</label>
-    <textarea onchange="patch(${c.id},'note_saisie',this.value)">${esc(c.note_saisie)}</textarea>
-    <small>${log.filter(l=>l.client_id===c.id)
-      .map(l=>new Date(l.created_at).toLocaleString("fr-TN")+" : "+esc(l.worker)+" : "+(LABELS[l.resultat]||esc(l.resultat)))
-      .join("<br>")}</small>
-    ${isAdmin?`<button class="gray" onclick="removeClient(${c.id})">افسخ</button>`:""}
-  </div>`).join("")||"<p>ما فما حتى كليون في الحالة هذي.</p>";
-}
-if(auth)load().catch(()=>{sessionStorage.removeItem("auth");});
 </script>
 </body>
 </html>
