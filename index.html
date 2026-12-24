@@ -3,127 +3,169 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تابلو دوبور السيزي</title>
+<title>دليل تونس - لوج على حرفي ولا خدمة</title>
 <style>
-body{font-family:Tahoma,Arial,sans-serif;background:#f4f6f4;margin:0;padding:16px;color:#17301f}
-h1{font-size:22px}.box{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px #0001}
-input,select,textarea,button{font:inherit;padding:10px;border:1px solid #cbd5cb;border-radius:10px;margin:4px 0;width:100%;box-sizing:border-box}
-button{background:#147a3d;color:#fff;border:0;cursor:pointer;font-weight:bold}
-button.gray{background:#e8eee8;color:#17301f}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{border:1px solid #dde5dd;border-radius:12px;padding:12px;margin:10px 0}
-.badge{display:inline-block;background:#e7f4ea;padding:3px 10px;border-radius:20px;font-size:13px}
-small{color:#5a6b5a}.hidden{display:none}label{font-size:13px;color:#5a6b5a}
-@media(max-width:640px){.row{grid-template-columns:1fr}}
+    * { box-sizing:border-box; font-family:Tahoma, Arial, sans-serif; }
+  body { margin:0; background:#f2f4f3; color:#111; font-size:20px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:18px; }
+  .hero { text-align:center; padding:34px 10px 10px; }
+  .compass { font-size:84px; line-height:1; }
+  h1 { font-size:44px; font-weight:900; margin:8px 0 4px; }
+  .slogan { font-size:22px; font-weight:700; color:#234; }
+  label { display:block; font-size:18px; font-weight:700; color:#222; margin:16px 0 6px; }
+  input, select {
+    width:100%; font-size:21px; font-weight:600; color:#111;
+    padding:15px; border:2px solid #b9c4bf; border-radius:14px; background:#fff;
+  }
+  .chips { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 4px; }
+  .chip {
+    font-size:20px; font-weight:800; padding:12px 20px; border-radius:40px;
+    border:2px solid #0a7a4b; background:#fff; color:#075c38; cursor:pointer;
+  }
+  .chip.active { background:#0a7a4b; color:#fff; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:700px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:#fff; border:2px solid #dde5e0; border-radius:16px; padding:20px; margin:18px 0; }
+  h2 { font-size:28px; font-weight:900; margin:0 0 6px; }
+  .small { font-size:18px; font-weight:600; color:#333; line-height:1.7; }
+  .badge { display:inline-block; background:#e2f2e9; color:#075c38; font-size:18px; font-weight:800; padding:5px 14px; border-radius:30px; }
+  .call {
+    display:block; text-align:center; background:#0a7a4b; color:#fff; text-decoration:none;
+    font-size:23px; font-weight:900; padding:16px; border-radius:12px; margin-top:16px;
+  }
+  .join {
+    display:block; text-align:center; background:#123c2b; color:#fff; text-decoration:none;
+    font-size:23px; font-weight:900; padding:18px; border-radius:14px; margin:30px 0;
+  }
+  #msg { text-align:center; font-size:21px; font-weight:800; color:#333; padding:30px 0; }
 </style>
 </head>
 <body>
-<h1>🧭 تابلو دوبور السيزي</h1>
+<div class="wrap">
 
-<div id="login" class="box">
-  <h3>الدخول</h3>
-  <input id="user" placeholder="admin / worker1 / worker2 / worker3">
-  <input id="pass" type="password" placeholder="كلمة السر">
-  <button onclick="login()">ادخل</button>
-  <p id="err" style="color:red"></p>
-</div>
-
-<div id="app" class="hidden">
-  <div class="box">مرحبا <b id="who"></b> <span id="count"></span>
-    <button class="gray" onclick="load()">حدّث القائمة</button>
-    <button class="gray" onclick="logout()">اخرج</button>
+  <div class="hero">
+    <div class="compass">🧭</div>
+    <h1>دليل تونس</h1>
+    <div class="slogan">لوج على حرفي ولا خدمة قريبة ليك</div>
   </div>
-  <div class="box">
-    <select id="filter" onchange="render()">
-      <option value="">الكل</option>
-      <option value="en_attente">جديد / في الانتظار</option>
-      <option value="validé">تم التأكد</option>
-      <option value="pas_reponse">ما جاوبش</option>
-      <option value="numero_faux">رقم غالط</option>
-      <option value="deplace">بدّل البلاصة</option>
-      <option value="refuse">رفض</option>
-      <option value="ferme">مسكّر</option>
-    </select>
-    <input id="search" placeholder="لوج بالاسم ولا الرقم ولا المدينة" oninput="render()">
-    <div id="list">يتحمّل...</div>
-  </div>
-</div>
 
+  <label>شنوة تلوج ؟</label>
+  <input id="search" placeholder="مثال: سباك، كهربائي، رادس..." oninput="render()">
+
+  <div class="chips" id="chips"></div>
+
+  <div class="grid">
+    <div>
+      <label>الاختصاص</label>
+      <select id="spec" onchange="render()"><option value="">الكل</option></select>
+    </div>
+    <div>
+      <label>الولاية</label>
+      <select id="gov" onchange="render()"><option value="">الكل</option></select>
+    </div>
+  </div>
+
+  <div id="msg">قاعدين نجيبو في الدليل...</div>
+  <div id="list"></div>
+
+  <a class="join" href="/inscription.html">عندك حرفة ولا خدمة ؟ سجل روحك في الدليل</a>
+
+</div>
 <script>
-const LABELS={en_attente:"جديد / في الانتظار",validé:"تم التأكد",pas_reponse:"ما جاوبش",
-numero_faux:"رقم غالط",deplace:"بدّل البلاصة",refuse:"رفض",ferme:"مسكّر"};
-let auth=JSON.parse(sessionStorage.getItem("auth")||"null");
-let clients=[],log=[],isAdmin=false;
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let categories = [], specialites = [], clients = [], activeCat = '';
 
-async function api(method,body){
-  const r=await fetch("/api/saisie",{method,
-    headers:{"Content-Type":"application/json","x-user":auth.user,"x-pass":auth.pass},
-    body:body?JSON.stringify(body):undefined});
-  const d=await r.json();
-  if(!r.ok)throw new Error(d.error||"غلطة");
-  return d;
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function specName(id){ const s = specialites.find(x => x.id === id); return s ? s.nom_ar : ''; }
+
+async function load() {
+  try {
+    const r = await fetch('/api/data');
+    const data = await r.json();
+    categories = data.categories; specialites = data.specialites; clients = data.clients;
+
+    const chips = document.getElementById('chips');
+    const all = document.createElement('button');
+    all.className = 'chip active'; all.textContent = 'الكل';
+    all.onclick = () => setCat('', all);
+    chips.appendChild(all);
+    categories.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = (c.icon ? c.icon + ' ' : '') + c.nom_ar;
+      b.onclick = () => setCat(c.id, b);
+      chips.appendChild(b);
+    });
+
+    const spec = document.getElementById('spec');
+    specialites.forEach(s => {
+      const o = document.createElement('option');
+      o.value = s.id; o.textContent = s.nom_ar; spec.appendChild(o);
+    });
+
+    const gov = document.getElementById('gov');
+    [...new Set(clients.map(c => c.gouvernorat).filter(Boolean))].sort().forEach(g => {
+      const o = document.createElement('option');
+      o.value = g; o.textContent = g; gov.appendChild(o);
+    });
+
+    document.getElementById('msg').textContent = '';
+    render();
+  } catch(e) {
+    document.getElementById('msg').textContent = 'ما نجمناش نجيبو الدليل، عاود حدث الصفحة';
+  }
 }
-async function login(){
-  auth={user:$("user").value.trim(),pass:$("pass").value};
-  try{await load();sessionStorage.setItem("auth",JSON.stringify(auth));}
-  catch(e){$("err").textContent=e.message;auth=null;}
-}
-function logout(){sessionStorage.removeItem("auth");location.reload();}
-async function load(){
-  const d=await api("GET");
-  clients=d.clients;log=d.log;isAdmin=d.admin;
-  $("login").classList.add("hidden");$("app").classList.remove("hidden");
-  $("who").textContent=d.me;
-  $("count").textContent="("+clients.length+" كليون)";
+
+function setCat(id, btn) {
+  activeCat = id;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
   render();
 }
-async function patch(id,field,value){
-  try{await api("PATCH",{id,[field]:value});
-    const c=clients.find(x=>x.id===id);c[field]=value;
-    if(field==="statut")load();
-  }catch(e){alert(e.message);}
+
+function render() {
+  const q = document.getElementById('search').value.trim();
+  const specId = document.getElementById('spec').value;
+  const gov = document.getElementById('gov').value;
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+
+  const found = clients.filter(c => {
+    const s = specialites.find(x => x.id === c.specialite_id);
+    if (activeCat && (!s || (s.categorie_principale_id !== activeCat && s.categorie_secondaire_id !== activeCat))) return false;
+    if (specId && String(c.specialite_id) !== specId) return false;
+    if (gov && c.gouvernorat !== gov) return false;
+    if (q) {
+      const hay = [c.nom, c.ville, c.gouvernorat, c.adresse, c.description,
+                   s ? s.nom_ar : '', s ? s.synonymes : ''].join(' ');
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!found.length) {
+    list.innerHTML = '<div id="msg">ما لقينا حتى واحد بالتلويج هذا، جرب كلمة أخرى</div>';
+    return;
+  }
+
+  found.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <h2>${esc(c.nom)}</h2>
+      <span class="badge">${esc(specName(c.specialite_id))}</span>
+      ${c.average_rating ? `<span class="badge">⭐ ${esc(c.average_rating)}</span>` : ''}
+      <div class="small">
+        📍 ${esc(c.gouvernorat||'')} ← ${esc(c.ville||'')}<br>
+        ${c.adresse ? esc(c.adresse) + '<br>' : ''}
+        ${c.description ? esc(c.description) : ''}
+      </div>
+      ${c.telephone ? `<a class="call" href="tel:${esc(c.telephone)}">📞 اتصل : ${esc(c.telephone)}</a>` : ''}
+    `;
+    list.appendChild(div);
+  });
 }
-async function removeClient(id){
-  if(!confirm("تفسخ الكليون هذا نهائيا؟"))return;
-  try{await api("DELETE",{id});load();}catch(e){alert(e.message);}
-}
-function render(){
-  const f=$("filter").value,q=$("search").value.trim();
-  const rows=clients.filter(c=>(!f||c.statut===f)&&
-    (!q||JSON.stringify(c).includes(q)));
-  $("list").innerHTML=rows.map(c=>`
-  <div class="card">
-    <b>${esc(c.nom)}</b> <span class="badge">${LABELS[c.statut]||esc(c.statut)}</span><br>
-    <small>${esc(c.specialite||"")} | ${esc(c.code_client||"")} |
-    ${esc(c.gouvernorat||"")} ← ${esc(c.delegation||c.ville||"")} ← ${esc(c.imada||"")}</small>
-    <div class="row">
-      <div><label>الهاتف</label>
-      <input value="${esc(c.telephone)}" onchange="patch(${c.id},'telephone',this.value)"></div>
-      <div><label>الحالة بعد المكالمة</label>
-      <select onchange="patch(${c.id},'statut',this.value)">
-        ${Object.keys(LABELS).map(s=>`<option value="${s}" ${s===c.statut?"selected":""}>${LABELS[s]}</option>`).join("")}
-      </select></div>
-      <div><label>الولاية</label>
-      <input value="${esc(c.gouvernorat)}" onchange="patch(${c.id},'gouvernorat',this.value)"></div>
-      <div><label>المدينة</label>
-      <input value="${esc(c.ville)}" onchange="patch(${c.id},'ville',this.value)"></div>
-      <div><label>المعتمدية</label>
-      <input value="${esc(c.delegation)}" placeholder="مثال: رادس" onchange="patch(${c.id},'delegation',this.value)"></div>
-      <div><label>العمادة</label>
-      <input value="${esc(c.imada)}" placeholder="مثال: رادس الغابة" onchange="patch(${c.id},'imada',this.value)"></div>
-    </div>
-    <label>العنوان</label>
-    <input value="${esc(c.adresse)}" onchange="patch(${c.id},'adresse',this.value)">
-    <label>ملاحظة السيزي</label>
-    <textarea onchange="patch(${c.id},'note_saisie',this.value)">${esc(c.note_saisie)}</textarea>
-    <small>${log.filter(l=>l.client_id===c.id)
-      .map(l=>new Date(l.created_at).toLocaleString("fr-TN")+" : "+esc(l.worker)+" : "+(LABELS[l.resultat]||esc(l.resultat)))
-      .join("<br>")}</small>
-    ${isAdmin?`<button class="gray" onclick="removeClient(${c.id})">افسخ</button>`:""}
-  </div>`).join("")||"<p>ما فما حتى كليون في الحالة هذي.</p>";
-}
-if(auth)load().catch(()=>{sessionStorage.removeItem("auth");});
+
+load();
 </script>
 </body>
 </html>
