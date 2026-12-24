@@ -1,16 +1,16 @@
 import { neon } from '@neondatabase/serverless';
 
 const USERS = {
-  admin:   { pass: '1234', name: 'الأدمن', admin: true },
-  worker1: { pass: '1234', name: 'خدام 1' },
-  worker2: { pass: '1234', name: 'خدام 2' },
-  worker3: { pass: '1234', name: 'خدام 3' }
+  admin:  { pass: 'bousla-74',  name: 'الأدمن', admin: true },
+  mbarka: { pass: 'yasmin-47',  name: 'مباركة' },
+  dhaw:   { pass: 'zitouna-82', name: 'ضو' },
+  hadda:  { pass: 'bhar-63',    name: 'حدّة' }
 };
 
 const STATUTS = ['en_attente','validé','pas_reponse','numero_faux','deplace','refuse','ferme'];
 
 export default async function handler(req, res) {
-  const user = USERS[req.headers['x-user']];
+  const user = USERS[String(req.headers['x-user'] || '').toLowerCase()];
   if (!user || user.pass !== req.headers['x-pass']) {
     return res.status(401).json({ error: 'الدخول مرفوض' });
   }
