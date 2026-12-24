@@ -7,6 +7,13 @@
 <style>
     * { box-sizing:border-box; font-family:Tahoma, Arial, sans-serif; }
   body { margin:0; background:#f7f1e5; color:#111; font-size:20px; }
+  .homebar {
+    position:sticky; top:0; z-index:10; background:#123c2b; padding:12px 16px;
+  }
+  .homebar a {
+    color:#fff; text-decoration:none; font-size:21px; font-weight:900;
+    background:#0a7a4b; padding:10px 22px; border-radius:40px; display:inline-block;
+  }
   header { background:#5e1224; color:#f3d27a; text-align:center; padding:34px 16px 26px; }
   h1 { font-size:44px; font-weight:900; margin:0 0 6px; }
   .slogan { font-size:21px; font-weight:700; color:#fff; }
@@ -18,28 +25,68 @@
   .face h2 { font-size:25px; font-weight:900; margin:0 0 4px; }
   .face .meta { font-size:18px; font-weight:700; color:#5e1224; }
   .face .word { font-size:18px; color:#333; line-height:1.7; margin-top:8px; }
-  #empty { text-align:center; font-size:22px; font-weight:800; color:#555; padding:50px 10px; line-height:1.9; }
+  #empty { text-align:center; font-size:22px; font-weight:800; color:#555; padding:40px 10px; line-height:1.9; }
+  .upload { background:#fff; border:3px dashed #5e1224; border-radius:18px; padding:24px; margin:30px 0; }
+  .upload h2 { font-size:28px; font-weight:900; color:#5e1224; margin:0 0 6px; text-align:center; }
+  label { display:block; font-size:18px; font-weight:700; margin:16px 0 6px; }
+  input[type=text] {
+    width:100%; font-size:21px; font-weight:600; padding:15px;
+    border:2px solid #d8cdb2; border-radius:14px; background:#fff;
+  }
+  input[type=file] { width:100%; font-size:19px; padding:14px; background:#f7f1e5; border-radius:14px; }
+  #preview { display:none; width:220px; height:220px; object-fit:cover; border-radius:16px; margin:16px auto 0; }
+  .consent { display:flex; gap:12px; align-items:flex-start; font-size:19px; font-weight:700; line-height:1.7; margin:20px 0; }
+  .consent input { width:28px; height:28px; margin-top:4px; flex:none; }
+  button {
+    width:100%; background:#5e1224; color:#f3d27a; border:none; cursor:pointer;
+    font-size:23px; font-weight:900; padding:17px; border-radius:14px;
+  }
+  #upmsg { text-align:center; font-size:20px; font-weight:800; margin-top:14px; line-height:1.8; }
   .btn {
     display:block; text-align:center; text-decoration:none; font-size:22px; font-weight:900;
     padding:17px; border-radius:14px; margin:18px 0;
   }
-  .join { background:#5e1224; color:#f3d27a; }
+  .join { background:#123c2b; color:#fff; }
   .back { background:#fff; color:#5e1224; border:2px solid #5e1224; }
 </style>
 </head>
 <body>
+
+<div class="homebar"><a href="/">🏠 الصفحة الرئيسية</a></div>
+
 <header>
   <h1>وجوه تونسية ❤️</h1>
   <div class="slogan">الناس اللي تصنع الحومة، وجه بوجه</div>
 </header>
+
 <main>
   <div class="grid" id="grid"></div>
   <div id="empty"></div>
-  <a class="btn join" href="/inscription.html">تحب وجهك يكون هنا ؟ سجل روحك في الدليل</a>
-  <a class="btn back" href="/">← ارجع للصفحة الرئيسية</a>
+
+  <div class="upload">
+    <h2>📸 تحب وجهك يكون هنا ؟</h2>
+    <label>تصويرتك</label>
+    <input type="file" id="photo" accept="image/*">
+    <img id="preview" alt="تصويرتك">
+    <label>اسمك</label>
+    <input type="text" id="nom" placeholder="مثال: عم صالح">
+    <label>مدينتك</label>
+    <input type="text" id="ville" placeholder="مثال: رادس">
+    <label>حرفتك ولا خدمتك</label>
+    <input type="text" id="metier" placeholder="مثال: سباك">
+    <label class="consent">
+      <input type="checkbox" id="ok">
+      <span>نوافق اللي تصويرتي تظهر في صفحة وجوه تونسية في دليل تونس</span>
+    </label>
+    <button onclick="send()">ابعث تصويرتي</button>
+    <div id="upmsg"></div>
+  </div>
+
+  <a class="btn join" href="/inscription.html">سجل روحك في الدليل</a>
+  <a class="btn back" href="/">🏠 ارجع للصفحة الرئيسية</a>
 </main>
+
 <script>
-// كل وجه سطر واحد : التصويرة، الاسم، المدينة، الحرفة، وكلمة من عندو
 const FACES = [
   // { img:'img/hanout.jpg', nom:'', ville:'', metier:'', mot:'' },
 ];
@@ -61,6 +108,37 @@ FACES.forEach(f => {
     </div>`;
   grid.appendChild(d);
 });
+
+document.getElementById('photo').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = document.getElementById('preview');
+  img.src = URL.createObjectURL(file);
+  img.style.display = 'block';
+});
+
+async function send() {
+  const msg = document.getElementById('upmsg');
+  const file = document.getElementById('photo').files[0];
+  if (!file) { msg.textContent = 'اختار تصويرتك الأول 📸'; return; }
+  if (!document.getElementById('nom').value.trim()) { msg.textContent = 'اكتب اسمك'; return; }
+  if (!document.getElementById('ok').checked) { msg.textContent = 'كوشي على الموافقة باش نكملو'; return; }
+
+  const form = new FormData();
+  form.append('photo', file);
+  form.append('nom', document.getElementById('nom').value.trim());
+  form.append('ville', document.getElementById('ville').value.trim());
+  form.append('metier', document.getElementById('metier').value.trim());
+
+  msg.textContent = 'قاعدين نبعثو...';
+  try {
+    const r = await fetch('/api/visage', { method:'POST', body:form });
+    if (!r.ok) throw new Error();
+    msg.textContent = 'وصلتنا تصويرتك ❤️ تظهر بعد ما نوافقو عليها';
+  } catch(e) {
+    msg.textContent = 'الكاز جاهزة، ومازال الربط من وراها باش التصويرة توصلنا بالحق';
+  }
+}
 </script>
 </body>
 </html>
