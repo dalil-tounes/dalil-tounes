@@ -6,13 +6,13 @@
 <title>تابلو دوبور السيزي</title>
 <style>
 body{font-family:Tahoma,Arial,sans-serif;background:#f4f6f4;margin:0;padding:16px;color:#17301f}
-h1{font-size:22px} .box{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px #0001}
+h1{font-size:22px}.box{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px #0001}
 input,select,textarea,button{font:inherit;padding:10px;border:1px solid #cbd5cb;border-radius:10px;margin:4px 0;width:100%;box-sizing:border-box}
 button{background:#147a3d;color:#fff;border:0;cursor:pointer;font-weight:bold}
-button.gray{background:#e8eee8;color:#17301f} .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.gray{background:#e8eee8;color:#17301f}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card{border:1px solid #dde5dd;border-radius:12px;padding:12px;margin:10px 0}
 .badge{display:inline-block;background:#e7f4ea;padding:3px 10px;border-radius:20px;font-size:13px}
-small{color:#5a6b5a} .hidden{display:none}
+small{color:#5a6b5a}.hidden{display:none}label{font-size:13px;color:#5a6b5a}
 @media(max-width:640px){.row{grid-template-columns:1fr}}
 </style>
 </head>
@@ -21,83 +21,109 @@ small{color:#5a6b5a} .hidden{display:none}
 
 <div id="login" class="box">
   <h3>الدخول</h3>
-  <input id="user" placeholder="اسم المستخدم: admin / worker1 / worker2 / worker3">
+  <input id="user" placeholder="admin / worker1 / worker2 / worker3">
   <input id="pass" type="password" placeholder="كلمة السر">
   <button onclick="login()">ادخل</button>
   <p id="err" style="color:red"></p>
 </div>
 
 <div id="app" class="hidden">
-  <div class="box">
-    مرحبا <b id="who"></b>
+  <div class="box">مرحبا <b id="who"></b> <span id="count"></span>
+    <button class="gray" onclick="load()">حدّث القائمة</button>
     <button class="gray" onclick="logout()">اخرج</button>
   </div>
-
   <div class="box">
-    <h3>زيد كليون</h3>
-    <div class="row">
-      <input id="name" placeholder="الاسم / المحل">
-      <input id="phone" placeholder="رقم الهاتف">
-      <input id="job" placeholder="الاختصاص: طبيب، محامي...">
-      <select id="imada">
-        <option>رادس المدينة</option><option>رادس الملاحة</option><option>الطيب المهيري</option>
-        <option>رادس مليان</option><option>رادس الغابة</option><option>رادس رمادة</option>
-        <option>نوبو</option><option>المنجي سليم</option>
-      </select>
-    </div>
-    <button onclick="addClient()">زيد</button>
-  </div>
-
-  <div class="box">
-    <h3>الكليونات</h3>
     <select id="filter" onchange="render()">
-      <option value="">الكل</option><option>جديد</option><option>تم التأكد</option>
-      <option>ما جاوبش</option><option>رقم غالط</option><option>بدّل البلاصة</option>
-      <option>رفض</option><option>مسكّر</option>
+      <option value="">الكل</option>
+      <option value="en_attente">جديد / في الانتظار</option>
+      <option value="validé">تم التأكد</option>
+      <option value="pas_reponse">ما جاوبش</option>
+      <option value="numero_faux">رقم غالط</option>
+      <option value="deplace">بدّل البلاصة</option>
+      <option value="refuse">رفض</option>
+      <option value="ferme">مسكّر</option>
     </select>
-    <div id="list"></div>
+    <input id="search" placeholder="لوج بالاسم ولا الرقم ولا المدينة" oninput="render()">
+    <div id="list">يتحمّل...</div>
   </div>
 </div>
 
 <script>
-const USERS={admin:{pass:"1234",name:"الأدمن",admin:true},
-worker1:{pass:"1234",name:"خدام 1"},worker2:{pass:"1234",name:"خدام 2"},worker3:{pass:"1234",name:"خدام 3"}};
-let me=JSON.parse(localStorage.getItem("me")||"null");
-let clients=JSON.parse(localStorage.getItem("clients")||"[]");
+const LABELS={en_attente:"جديد / في الانتظار",validé:"تم التأكد",pas_reponse:"ما جاوبش",
+numero_faux:"رقم غالط",deplace:"بدّل البلاصة",refuse:"رفض",ferme:"مسكّر"};
+let auth=JSON.parse(sessionStorage.getItem("auth")||"null");
+let clients=[],log=[],isAdmin=false;
 const $=id=>document.getElementById(id);
-function save(){localStorage.setItem("clients",JSON.stringify(clients))}
-function login(){const u=$("user").value.trim();const p=$("pass").value;
- if(!USERS[u]||USERS[u].pass!==p){$("err").textContent="الاسم ولا كلمة السر غالطين";return}
- me={id:u,...USERS[u]};localStorage.setItem("me",JSON.stringify(me));show()}
-function logout(){localStorage.removeItem("me");location.reload()}
-function show(){if(!me)return;$("login").classList.add("hidden");$("app").classList.remove("hidden");
- $("who").textContent=me.name;render()}
-function addClient(){if(!$("name").value.trim())return alert("اكتب الاسم");
- clients.unshift({id:Date.now(),name:$("name").value,phone:$("phone").value,job:$("job").value,
- imada:$("imada").value,status:"جديد",note:"",log:[]});save();render();
- $("name").value=$("phone").value=$("job").value=""}
-function update(id,field,value){const c=clients.find(x=>x.id===id);c[field]=value;save()}
-function setStatus(id,value){const c=clients.find(x=>x.id===id);c.status=value;
- c.log.unshift({by:me.name,at:new Date().toLocaleString("fr-TN"),result:value});save();render()}
-function removeClient(id){if(!me.admin)return alert("الفسخ للأدمن برك");
- if(confirm("تفسخ الكليون هذا؟")){clients=clients.filter(x=>x.id!==id);save();render()}}
-function render(){const f=$("filter").value;
- $("list").innerHTML=clients.filter(c=>!f||c.status===f).map(c=>`
- <div class="card">
-  <b>${c.name}</b> <span class="badge">${c.status}</span><br>
-  <small>بن عروس ← رادس ← ${c.imada} | ${c.job||""}</small>
-  <div class="row">
-   <input value="${c.phone||""}" onchange="update(${c.id},'phone',this.value)" placeholder="الهاتف">
-   <select onchange="setStatus(${c.id},this.value)">
-    ${["جديد","تم التأكد","ما جاوبش","رقم غالط","بدّل البلاصة","رفض","مسكّر"]
-      .map(s=>`<option ${s===c.status?"selected":""}>${s}</option>`).join("")}
-   </select>
-  </div>
-  <textarea onchange="update(${c.id},'note',this.value)" placeholder="ملاحظة">${c.note||""}</textarea>
-  <small>${c.log.map(l=>l.at+" : "+l.by+" : "+l.result).join("<br>")}</small>
-  ${me.admin?`<button class="gray" onclick="removeClient(${c.id})">افسخ</button>`:""}
- </div>`).join("")||"<p>ما فما حتى كليون.</p>"}
-show();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function api(method,body){
+  const r=await fetch("/api/saisie",{method,
+    headers:{"Content-Type":"application/json","x-user":auth.user,"x-pass":auth.pass},
+    body:body?JSON.stringify(body):undefined});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error||"غلطة");
+  return d;
+}
+async function login(){
+  auth={user:$("user").value.trim(),pass:$("pass").value};
+  try{await load();sessionStorage.setItem("auth",JSON.stringify(auth));}
+  catch(e){$("err").textContent=e.message;auth=null;}
+}
+function logout(){sessionStorage.removeItem("auth");location.reload();}
+async function load(){
+  const d=await api("GET");
+  clients=d.clients;log=d.log;isAdmin=d.admin;
+  $("login").classList.add("hidden");$("app").classList.remove("hidden");
+  $("who").textContent=d.me;
+  $("count").textContent="("+clients.length+" كليون)";
+  render();
+}
+async function patch(id,field,value){
+  try{await api("PATCH",{id,[field]:value});
+    const c=clients.find(x=>x.id===id);c[field]=value;
+    if(field==="statut")load();
+  }catch(e){alert(e.message);}
+}
+async function removeClient(id){
+  if(!confirm("تفسخ الكليون هذا نهائيا؟"))return;
+  try{await api("DELETE",{id});load();}catch(e){alert(e.message);}
+}
+function render(){
+  const f=$("filter").value,q=$("search").value.trim();
+  const rows=clients.filter(c=>(!f||c.statut===f)&&
+    (!q||JSON.stringify(c).includes(q)));
+  $("list").innerHTML=rows.map(c=>`
+  <div class="card">
+    <b>${esc(c.nom)}</b> <span class="badge">${LABELS[c.statut]||esc(c.statut)}</span><br>
+    <small>${esc(c.specialite||"")} | ${esc(c.code_client||"")} |
+    ${esc(c.gouvernorat||"")} ← ${esc(c.delegation||c.ville||"")} ← ${esc(c.imada||"")}</small>
+    <div class="row">
+      <div><label>الهاتف</label>
+      <input value="${esc(c.telephone)}" onchange="patch(${c.id},'telephone',this.value)"></div>
+      <div><label>الحالة بعد المكالمة</label>
+      <select onchange="patch(${c.id},'statut',this.value)">
+        ${Object.keys(LABELS).map(s=>`<option value="${s}" ${s===c.statut?"selected":""}>${LABELS[s]}</option>`).join("")}
+      </select></div>
+      <div><label>الولاية</label>
+      <input value="${esc(c.gouvernorat)}" onchange="patch(${c.id},'gouvernorat',this.value)"></div>
+      <div><label>المدينة</label>
+      <input value="${esc(c.ville)}" onchange="patch(${c.id},'ville',this.value)"></div>
+      <div><label>المعتمدية</label>
+      <input value="${esc(c.delegation)}" placeholder="مثال: رادس" onchange="patch(${c.id},'delegation',this.value)"></div>
+      <div><label>العمادة</label>
+      <input value="${esc(c.imada)}" placeholder="مثال: رادس الغابة" onchange="patch(${c.id},'imada',this.value)"></div>
+    </div>
+    <label>العنوان</label>
+    <input value="${esc(c.adresse)}" onchange="patch(${c.id},'adresse',this.value)">
+    <label>ملاحظة السيزي</label>
+    <textarea onchange="patch(${c.id},'note_saisie',this.value)">${esc(c.note_saisie)}</textarea>
+    <small>${log.filter(l=>l.client_id===c.id)
+      .map(l=>new Date(l.created_at).toLocaleString("fr-TN")+" : "+esc(l.worker)+" : "+(LABELS[l.resultat]||esc(l.resultat)))
+      .join("<br>")}</small>
+    ${isAdmin?`<button class="gray" onclick="removeClient(${c.id})">افسخ</button>`:""}
+  </div>`).join("")||"<p>ما فما حتى كليون في الحالة هذي.</p>";
+}
+if(auth)load().catch(()=>{sessionStorage.removeItem("auth");});
 </script>
 </body>
 </html>
