@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وجوه تونسية - دليل تونس</title>
+<style>
+    * { box-sizing:border-box; font-family:Tahoma, Arial, sans-serif; }
+  body { margin:0; background:#f7f1e5; color:#111; font-size:20px; }
+  header { background:#5e1224; color:#f3d27a; text-align:center; padding:34px 16px 26px; }
+  h1 { font-size:44px; font-weight:900; margin:0 0 6px; }
+  .slogan { font-size:21px; font-weight:700; color:#fff; }
+  main { max-width:1100px; margin:0 auto; padding:22px 16px 40px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:18px; }
+  .face { background:#fff; border:2px solid #e7dcc3; border-radius:18px; overflow:hidden; text-align:center; }
+  .face img { width:100%; height:260px; object-fit:cover; display:block; }
+  .face .info { padding:16px; }
+  .face h2 { font-size:25px; font-weight:900; margin:0 0 4px; }
+  .face .meta { font-size:18px; font-weight:700; color:#5e1224; }
+  .face .word { font-size:18px; color:#333; line-height:1.7; margin-top:8px; }
+  #empty { text-align:center; font-size:22px; font-weight:800; color:#555; padding:50px 10px; line-height:1.9; }
+  .btn {
+    display:block; text-align:center; text-decoration:none; font-size:22px; font-weight:900;
+    padding:17px; border-radius:14px; margin:18px 0;
+  }
+  .join { background:#5e1224; color:#f3d27a; }
+  .back { background:#fff; color:#5e1224; border:2px solid #5e1224; }
+</style>
+</head>
+<body>
+<header>
+  <h1>وجوه تونسية ❤️</h1>
+  <div class="slogan">الناس اللي تصنع الحومة، وجه بوجه</div>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+  <div id="empty"></div>
+  <a class="btn join" href="/inscription.html">تحب وجهك يكون هنا ؟ سجل روحك في الدليل</a>
+  <a class="btn back" href="/">← ارجع للصفحة الرئيسية</a>
+</main>
+<script>
+// كل وجه سطر واحد : التصويرة، الاسم، المدينة، الحرفة، وكلمة من عندو
+const FACES = [
+  // { img:'img/hanout.jpg', nom:'', ville:'', metier:'', mot:'' },
+];
+
+const grid = document.getElementById('grid');
+if (!FACES.length) {
+  document.getElementById('empty').textContent =
+    'الصفحة ولات جاهزة، وأول الوجوه في الطريق...';
+}
+FACES.forEach(f => {
+  const d = document.createElement('div');
+  d.className = 'face';
+  d.innerHTML = `
+    <img src="${f.img}" alt="${f.nom}">
+    <div class="info">
+      <h2>${f.nom}</h2>
+      <div class="meta">${f.metier} ← ${f.ville}</div>
+      ${f.mot ? `<div class="word">« ${f.mot} »</div>` : ''}
+    </div>`;
+  grid.appendChild(d);
+});
+</script>
+</body>
+</html>
